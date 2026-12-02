@@ -49,6 +49,20 @@ def _portable_channel(channel, service):
     return entry
 
 
+def _portable_hidden(key, label):
+    """A hidden channel as sent: just the key for an Xtream series (its label is only the series name, which the
+    receiving Kodi reads from its own list), so tens of thousands of hidden series stay small."""
+    if key.startswith('series:') and label.startswith('Series: '):
+        return key
+    return {'key': key, 'label': label}
+
+
+def _series_names(source_id):
+    with db.session() as conn:
+        return dict(conn.execute('SELECT series_id, name FROM xtream_series WHERE source_id = ?',
+                                 (source_id,)).fetchall())
+
+
 def export_bundle(include_hidden, include_lists, include_services):
     all_sources = sources.get_sources()
     bundle = {'app': 'myIPTV', 'version': VERSION}
@@ -62,7 +76,7 @@ def export_bundle(include_hidden, include_lists, include_services):
             channels = hidden.list_hidden_channels(service['id'])
             if groups or channels:
                 bundle['hidden'].append({'service': _ref(service), 'groups': groups,
-                                         'channels': [{'key': key, 'label': label} for key, label in channels]})
+                                         'channels': [_portable_hidden(key, label) for key, label in sorted(channels)]})
     if include_lists:
         by_id = {s['id']: s for s in all_sources}
         bundle['lists'] = []
@@ -165,9 +179,18 @@ def import_bundle(bundle, ensure_m3u):
 
     for item in (h for h in _list(bundle.get('hidden')) if isinstance(h, dict)):
         groups = [_text(g) for g in _list(item.get('groups')) if _text(g)]
-        channels = [(_text(c.get('key')), _text(c.get('label'))) for c in _list(item.get('channels'))
-                    if isinstance(c, dict) and _text(c.get('key'))]
         service = find(item.get('service'))
+        names = None
+        channels = []
+        for c in _list(item.get('channels')):
+            if isinstance(c, str) and _text(c):  # key only: the label is this Kodi's own name for the series
+                key = _text(c)
+                if names is None:
+                    names = _series_names(service['id']) if service else {}
+                name = names.get(key.partition(':')[2])
+                channels.append((key, 'Series: ' + name if name else key))
+            elif isinstance(c, dict) and _text(c.get('key')):
+                channels.append((_text(c.get('key')), _text(c.get('label'))))
         if not service:
             result['skipped'] += len(groups) + len(channels)
             continue

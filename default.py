@@ -468,7 +468,8 @@ def transfer_send():
         notify(L(30357), xbmcgui.NOTIFICATION_ERROR)
     except site_link.RateLimited:
         notify(L(30363), xbmcgui.NOTIFICATION_WARNING)
-    except Exception:
+    except Exception as exc:
+        xbmc.log('myIPTV: send to another Kodi failed: {0!r}'.format(exc), xbmc.LOGWARNING)
         notify(L(30344), xbmcgui.NOTIFICATION_ERROR)
     else:
         minutes = max(1, (_safe_int(result.get('expires_in')) or 600) // 60)
