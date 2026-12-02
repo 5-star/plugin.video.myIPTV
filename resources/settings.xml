@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings>
+  <category label="30100">
+    <setting id="stream_ext" type="labelenum" label="30105" values="ts|m3u8" default="ts" help="30106"/>
+    <setting id="m3u_refresh_days" type="slider" label="30314" default="1" range="0,1,30" option="int" help="30315"/>
+  </category>
+  <category label="30367">
+    <setting id="rec_mode" type="labelenum" label="30400" values="Local|Server" default="Local"/>
+    <setting id="rec_folder" type="folder" label="30369" source="auto" option="writeable" default=""/>
+    <setting id="rec_server" type="text" label="30396" default=""/>
+    <setting id="rec_key" type="text" label="30399" option="hidden" default=""/>
+    <setting id="rec_pad_start" type="slider" label="30370" default="1" range="0,1,10" option="int"/>
+    <setting id="rec_pad_end" type="slider" label="30371" default="5" range="0,1,30" option="int"/>
+  </category>
+  <category label="30350">
+    <setting id="transfer_send" type="action" label="30351" action="RunPlugin(plugin://plugin.video.myIPTV/?action=transfer_send)" option="close"/>
+    <setting id="transfer_receive" type="action" label="30352" action="RunPlugin(plugin://plugin.video.myIPTV/?action=transfer_receive)" option="close"/>
+  </category>
+</settings>

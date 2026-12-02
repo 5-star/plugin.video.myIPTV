@@ -1,0 +1,690 @@
+# Kodi Media Center language file
+# Addon Name: myIPTV
+# Addon id: plugin.video.myIPTV
+# Addon Provider: Luis Rodrigues
+msgid ""
+msgstr ""
+"Project-Id-Version: myIPTV\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-11-30 00:00+0000\n"
+"PO-Revision-Date: 2025-11-30 00:00+0000\n"
+"Last-Translator: Luis Rodrigues\n"
+"Language-Team: English (UK)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30100"
+msgid "General"
+msgstr "General"
+
+msgctxt "#30105"
+msgid "Live stream format"
+msgstr "Live stream format"
+
+msgctxt "#30106"
+msgid "File extension used to build Xtream Codes live stream URLs"
+msgstr "File extension used to build Xtream Codes live stream URLs"
+
+msgctxt "#30201"
+msgid "Services"
+msgstr "Services"
+
+msgctxt "#30202"
+msgid "Add Service"
+msgstr "Add Service"
+
+msgctxt "#30203"
+msgid "Hidden Items"
+msgstr "Hidden Items"
+
+msgctxt "#30204"
+msgid "Settings"
+msgstr "Settings"
+
+msgctxt "#30210"
+msgid "Add IPTV Service"
+msgstr "Add IPTV Service"
+
+msgctxt "#30211"
+msgid "M3U / M3U8 Playlist"
+msgstr "M3U / M3U8 Playlist"
+
+msgctxt "#30212"
+msgid "Xtream Codes (CX)"
+msgstr "Xtream Codes (CX)"
+
+msgctxt "#30213"
+msgid "Service name"
+msgstr "Service name"
+
+msgctxt "#30214"
+msgid "M3U URL or file path"
+msgstr "M3U URL or file path"
+
+msgctxt "#30215"
+msgid "EPG URL (optional)"
+msgstr "EPG URL (optional)"
+
+msgctxt "#30216"
+msgid "Server URL (e.g. http://host:port)"
+msgstr "Server URL (e.g. http://host:port)"
+
+msgctxt "#30217"
+msgid "Username"
+msgstr "Username"
+
+msgctxt "#30218"
+msgid "Password"
+msgstr "Password"
+
+msgctxt "#30219"
+msgid "Service added successfully"
+msgstr "Service added successfully"
+
+msgctxt "#30220"
+msgid "Invalid data"
+msgstr "Invalid data"
+
+msgctxt "#30221"
+msgid "Enter a name for the service"
+msgstr "Enter a name for the service"
+
+msgctxt "#30222"
+msgid "Enter the M3U URL or path"
+msgstr "Enter the M3U URL or path"
+
+msgctxt "#30223"
+msgid "Enter the server URL"
+msgstr "Enter the server URL"
+
+msgctxt "#30224"
+msgid "Enter the username"
+msgstr "Enter the username"
+
+msgctxt "#30225"
+msgid "Enter the password"
+msgstr "Enter the password"
+
+msgctxt "#30230"
+msgid "Edit Service"
+msgstr "Edit Service"
+
+msgctxt "#30231"
+msgid "Delete Service"
+msgstr "Delete Service"
+
+msgctxt "#30232"
+msgid "Delete this service?"
+msgstr "Delete this service?"
+
+msgctxt "#30233"
+msgid "Service deleted"
+msgstr "Service deleted"
+
+msgctxt "#30234"
+msgid "No services yet. Use 'Add Service' to create one."
+msgstr "No services yet. Use 'Add Service' to create one."
+
+msgctxt "#30235"
+msgid "Live TV"
+msgstr "Live TV"
+
+msgctxt "#30236"
+msgid "Movies (VOD)"
+msgstr "Movies (VOD)"
+
+msgctxt "#30237"
+msgid "Series"
+msgstr "Series"
+
+msgctxt "#30238"
+msgid "All Channels"
+msgstr "All Channels"
+
+msgctxt "#30240"
+msgid "Hide Group"
+msgstr "Hide Group"
+
+msgctxt "#30241"
+msgid "Unhide Group"
+msgstr "Unhide Group"
+
+msgctxt "#30242"
+msgid "Hide Channel"
+msgstr "Hide Channel"
+
+msgctxt "#30243"
+msgid "Unhide Channel"
+msgstr "Unhide Channel"
+
+msgctxt "#30246"
+msgid "No channels in this group"
+msgstr "No channels in this group"
+
+msgctxt "#30247"
+msgid "No groups found"
+msgstr "No groups found"
+
+msgctxt "#30248"
+msgid "Episodes"
+msgstr "Episodes"
+
+msgctxt "#30250"
+msgid "No hidden items"
+msgstr "No hidden items"
+
+msgctxt "#30251"
+msgid "Hidden Groups"
+msgstr "Hidden Groups"
+
+msgctxt "#30252"
+msgid "Hidden Channels"
+msgstr "Hidden Channels"
+
+msgctxt "#30253"
+msgid "Unhide"
+msgstr "Unhide"
+
+msgctxt "#30254"
+msgid "Item unhidden"
+msgstr "Item unhidden"
+
+msgctxt "#30255"
+msgid "Reload channels"
+msgstr "Reload channels"
+
+msgctxt "#30256"
+msgid "Failed to load the list. Check the URL/credentials and your connection."
+msgstr "Failed to load the list. Check the URL/credentials and your connection."
+
+msgctxt "#30257"
+msgid "Loading..."
+msgstr "Loading..."
+
+msgctxt "#30258"
+msgid "Confirm"
+msgstr "Confirm"
+
+msgctxt "#30259"
+msgid "All items unhidden"
+msgstr "All items unhidden"
+
+msgctxt "#30260"
+msgid "Unhide All"
+msgstr "Unhide All"
+
+msgctxt "#30270"
+msgid "Is the list a URL or a local file?"
+msgstr "Is the list a URL or a local file?"
+
+msgctxt "#30271"
+msgid "File"
+msgstr "File"
+
+msgctxt "#30280"
+msgid "Search"
+msgstr "Search"
+
+msgctxt "#30281"
+msgid "Search term"
+msgstr "Search term"
+
+msgctxt "#30282"
+msgid "No results found"
+msgstr "No results found"
+
+msgctxt "#30290"
+msgid "Lists"
+msgstr "Lists"
+
+msgctxt "#30291"
+msgid "Create List"
+msgstr "Create List"
+
+msgctxt "#30292"
+msgid "List name"
+msgstr "List name"
+
+msgctxt "#30293"
+msgid "Add to List"
+msgstr "Add to List"
+
+msgctxt "#30294"
+msgid "Remove from List"
+msgstr "Remove from List"
+
+msgctxt "#30295"
+msgid "No lists yet. Use 'Create List' to add one."
+msgstr "No lists yet. Use 'Create List' to add one."
+
+msgctxt "#30296"
+msgid "List created"
+msgstr "List created"
+
+msgctxt "#30297"
+msgid "Rename List"
+msgstr "Rename List"
+
+msgctxt "#30298"
+msgid "Delete List"
+msgstr "Delete List"
+
+msgctxt "#30299"
+msgid "Delete this list?"
+msgstr "Delete this list?"
+
+msgctxt "#30300"
+msgid "List deleted"
+msgstr "List deleted"
+
+msgctxt "#30301"
+msgid "No channels in this list"
+msgstr "No channels in this list"
+
+msgctxt "#30302"
+msgid "Select a list"
+msgstr "Select a list"
+
+msgctxt "#30303"
+msgid "New List..."
+msgstr "New List..."
+
+msgctxt "#30304"
+msgid "Channel added to list"
+msgstr "Channel added to list"
+
+msgctxt "#30305"
+msgid "Channel removed from list"
+msgstr "Channel removed from list"
+
+msgctxt "#30306"
+msgid "Enter a name for the list"
+msgstr "Enter a name for the list"
+
+msgctxt "#30307"
+msgid "Lists updated"
+msgstr "Lists updated"
+
+msgctxt "#30308"
+msgid "Show Hidden Items (Temporary)"
+msgstr "Show Hidden Items (Temporary)"
+
+msgctxt "#30309"
+msgid "Hide Items Again"
+msgstr "Hide Items Again"
+
+msgctxt "#30310"
+msgid "Hidden items are now shown"
+msgstr "Hidden items are now shown"
+
+msgctxt "#30311"
+msgid "Hidden items are hidden again"
+msgstr "Hidden items are hidden again"
+
+msgctxt "#30312"
+msgid "Move Up"
+msgstr "Move Up"
+
+msgctxt "#30313"
+msgid "Move Down"
+msgstr "Move Down"
+
+msgctxt "#30314"
+msgid "Check M3U lists for updates every (days)"
+msgstr "Check M3U lists for updates every (days)"
+
+msgctxt "#30315"
+msgid "Days between automatic checks for changes, done when a service is opened. 0 = manual only (use 'Reload channels')."
+msgstr "Days between automatic checks for changes, done when a service is opened. 0 = manual only (use 'Reload channels')."
+
+msgctxt "#30330"
+msgid "Catch-up"
+msgstr "Catch-up"
+
+msgctxt "#30331"
+msgid "Catch-up"
+msgstr "Catch-up"
+
+msgctxt "#30332"
+msgid "No past programmes available"
+msgstr "No past programmes available"
+
+msgctxt "#30333"
+msgid "{0} days"
+msgstr "{0} days"
+
+msgctxt "#30334"
+msgid "Catch-up channels"
+msgstr "Catch-up channels"
+
+msgctxt "#30335"
+msgid "Channels reloaded"
+msgstr "Channels reloaded"
+
+msgctxt "#30336"
+msgid "EPG"
+msgstr "EPG"
+
+msgctxt "#30337"
+msgid "TV guide (EPG)"
+msgstr "TV guide (EPG)"
+
+msgctxt "#30338"
+msgid "Now"
+msgstr "Now"
+
+msgctxt "#30339"
+msgid "No programme information"
+msgstr "No programme information"
+
+msgctxt "#30316"
+msgid "List updated: +{0} / -{1} channels"
+msgstr "List updated: +{0} / -{1} channels"
+
+msgctxt "#30317"
+msgid "No changes in the list"
+msgstr "No changes in the list"
+
+msgctxt "#30318"
+msgid "Could not check for updates; showing the saved list"
+msgstr "Could not check for updates; showing the saved list"
+
+msgctxt "#30340"
+msgid "From the website (phone or computer)"
+msgstr "From the website (phone or computer)"
+
+msgctxt "#30341"
+msgid "On your phone or computer open {0} and enter the code:"
+msgstr "On your phone or computer open {0} and enter the code:"
+
+msgctxt "#30342"
+msgid "Waiting for the details to be sent..."
+msgstr "Waiting for the details to be sent..."
+
+msgctxt "#30343"
+msgid "The code expired. Try again."
+msgstr "The code expired. Try again."
+
+msgctxt "#30344"
+msgid "Could not reach starmovies.org"
+msgstr "Could not reach starmovies.org"
+
+msgctxt "#30345"
+msgid "Add this service?"
+msgstr "Add this service?"
+
+msgctxt "#30346"
+msgid "Hide Series"
+msgstr "Hide Series"
+
+msgctxt "#30350"
+msgid "Transfer settings"
+msgstr "Transfer settings"
+
+msgctxt "#30351"
+msgid "Send to another Kodi"
+msgstr "Send to another Kodi"
+
+msgctxt "#30352"
+msgid "Receive from another Kodi"
+msgstr "Receive from another Kodi"
+
+msgctxt "#30353"
+msgid "What do you want to send?"
+msgstr "What do you want to send?"
+
+msgctxt "#30354"
+msgid "Hidden groups, channels and series"
+msgstr "Hidden groups, channels and series"
+
+msgctxt "#30356"
+msgid "Services (with login and passwords)"
+msgstr "Services (with login and passwords)"
+
+msgctxt "#30357"
+msgid "Too much data to send"
+msgstr "Too much data to send"
+
+msgctxt "#30358"
+msgid "The services' login and passwords will be sent with the rest. Send them?"
+msgstr "The services' login and passwords will be sent with the rest. Send them?"
+
+msgctxt "#30359"
+msgid "On the other Kodi open the myIPTV settings, go to the Transfer settings tab, choose Receive from another Kodi and enter the code:[CR][CR][B]{0}[/B][CR][CR]It works once and is valid for {1} minutes."
+msgstr "On the other Kodi open the myIPTV settings, go to the Transfer settings tab, choose Receive from another Kodi and enter the code:[CR][CR][B]{0}[/B][CR][CR]It works once and is valid for {1} minutes."
+
+msgctxt "#30360"
+msgid "Enter the code shown on the other Kodi"
+msgstr "Enter the code shown on the other Kodi"
+
+msgctxt "#30361"
+msgid "Invalid or expired code"
+msgstr "Invalid or expired code"
+
+msgctxt "#30362"
+msgid "Receive these settings?"
+msgstr "Receive these settings?"
+
+msgctxt "#30363"
+msgid "Too many attempts. Try again later."
+msgstr "Too many attempts. Try again later."
+
+msgctxt "#30364"
+msgid "Services: {0}[CR]Hidden groups: {1}[CR]Hidden channels and series: {2}[CR]Lists: {3} ({4} channels)"
+msgstr "Services: {0}[CR]Hidden groups: {1}[CR]Hidden channels and series: {2}[CR]Lists: {3} ({4} channels)"
+
+msgctxt "#30365"
+msgid "Added: {0} services, {1} hidden groups, {2} hidden channels and series, {3} lists, {4} list channels."
+msgstr "Added: {0} services, {1} hidden groups, {2} hidden channels and series, {3} lists, {4} list channels."
+
+msgctxt "#30366"
+msgid "{0} items were skipped because their service is not on this Kodi (or its channels are not available)."
+msgstr "{0} items were skipped because their service is not on this Kodi (or its channels are not available)."
+
+msgctxt "#30367"
+msgid "Recordings"
+msgstr "Recordings"
+
+
+msgctxt "#30370"
+msgid "Minutes to start before a scheduled programme"
+msgstr "Minutes to start before a scheduled programme"
+
+msgctxt "#30371"
+msgid "Minutes to keep recording after a programme ends"
+msgstr "Minutes to keep recording after a programme ends"
+
+msgctxt "#30372"
+msgid "Record"
+msgstr "Record"
+
+msgctxt "#30373"
+msgid "Choose the recordings folder in the settings first. Open the settings now?"
+msgstr "Choose the recordings folder in the settings first. Open the settings now?"
+
+msgctxt "#30374"
+msgid "Record for how long?"
+msgstr "Record for how long?"
+
+msgctxt "#30375"
+msgid "Until the end of {0} ({1})"
+msgstr "Until the end of {0} ({1})"
+
+msgctxt "#30376"
+msgid "{0} minutes"
+msgstr "{0} minutes"
+
+msgctxt "#30377"
+msgid "Other..."
+msgstr "Other..."
+
+msgctxt "#30378"
+msgid "Minutes to record"
+msgstr "Minutes to record"
+
+msgctxt "#30379"
+msgid "Recording: {0}"
+msgstr "Recording: {0}"
+
+msgctxt "#30380"
+msgid "Recording scheduled: {0}"
+msgstr "Recording scheduled: {0}"
+
+msgctxt "#30381"
+msgid "There are no recordings yet"
+msgstr "There are no recordings yet"
+
+msgctxt "#30382"
+msgid "Recording"
+msgstr "Recording"
+
+msgctxt "#30383"
+msgid "Scheduled"
+msgstr "Scheduled"
+
+msgctxt "#30384"
+msgid "Done"
+msgstr "Done"
+
+msgctxt "#30385"
+msgid "Failed"
+msgstr "Failed"
+
+msgctxt "#30386"
+msgid "Stop recording"
+msgstr "Stop recording"
+
+msgctxt "#30387"
+msgid "Cancel the recording"
+msgstr "Cancel the recording"
+
+msgctxt "#30388"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "#30389"
+msgid "Delete the recording file too?"
+msgstr "Delete the recording file too?"
+
+msgctxt "#30390"
+msgid "Recording finished: {0}"
+msgstr "Recording finished: {0}"
+
+msgctxt "#30391"
+msgid "Recording failed: {0}"
+msgstr "Recording failed: {0}"
+
+msgctxt "#30392"
+msgid "The recordings folder cannot be written. Check it in the settings."
+msgstr "The recordings folder cannot be written. Check it in the settings."
+
+msgctxt "#30393"
+msgid "Schedule recording"
+msgstr "Schedule recording"
+
+msgctxt "#30394"
+msgid "This programme has already ended"
+msgstr "This programme has already ended"
+
+msgctxt "#30395"
+msgid "Stopped"
+msgstr "Stopped"
+
+msgctxt "#30369"
+msgid "Recordings folder, for local recording (a local folder or an SMB share)"
+msgstr "Recordings folder, for local recording (a local folder or an SMB share)"
+
+msgctxt "#30396"
+msgid "Server address (recording server)"
+msgstr "Server address (recording server)"
+
+msgctxt "#30399"
+msgid "Server key"
+msgstr "Server key"
+
+msgctxt "#30400"
+msgid "Where to record"
+msgstr "Where to record"
+
+msgctxt "#30397"
+msgid "The recording server refused the key. Check it in the settings."
+msgstr "The recording server refused the key. Check it in the settings."
+
+msgctxt "#30398"
+msgid "Cannot reach the recording server: {0}"
+msgstr "Cannot reach the recording server: {0}"
+
+msgctxt "#30401"
+msgid "The recording server answered: {0}"
+msgstr "The recording server answered: {0}"
+
+msgctxt "#30402"
+msgid "Enter the Server address and key in the settings first. Open the settings now?"
+msgstr "Enter the Server address and key in the settings first. Open the settings now?"
+
+msgctxt "#30403"
+msgid "Remove from the list"
+msgstr "Remove from the list"
+
+msgctxt "#30404"
+msgid "Remove and delete the recording"
+msgstr "Remove and delete the recording"
+
+msgctxt "#30405"
+msgid "Updating the services in the background..."
+msgstr "Updating the services in the background..."
+
+msgctxt "#30406"
+msgid "Hide all starting with..."
+msgstr "Hide all starting with..."
+
+msgctxt "#30407"
+msgid "Hide what is shown in this list that starts with (* means all):"
+msgstr "Hide what is shown in this list that starts with (* means all):"
+
+msgctxt "#30408"
+msgid "Hide {0} starting with "{1}"?"
+msgstr "Hide {0} starting with "{1}"?"
+
+msgctxt "#30409"
+msgid "{0} hidden"
+msgstr "{0} hidden"
+
+msgctxt "#30410"
+msgid "Nothing shown in this list starts with that."
+msgstr "Nothing shown in this list starts with that."
+
+msgctxt "#30413"
+msgid "Hide all groups starting with..."
+msgstr "Hide all groups starting with..."
+
+msgctxt "#30414"
+msgid "Hide the groups shown at this level that start with (* means all):"
+msgstr "Hide the groups shown at this level that start with (* means all):"
+
+msgctxt "#30415"
+msgid "Hide {0} groups starting with "{1}"?"
+msgstr "Hide {0} groups starting with "{1}"?"
+
+msgctxt "#30416"
+msgid "{0} groups hidden"
+msgstr "{0} groups hidden"
+
+msgctxt "#30417"
+msgid "No group at this level starts with that."
+msgstr "No group at this level starts with that."
+
+msgctxt "#30411"
+msgid "Goto Group"
+msgstr "Goto Group"
+
+msgctxt "#30412"
+msgid "This channel is no longer in the service list (or is hidden)."
+msgstr "This channel is no longer in the service list (or is hidden)."
+
+msgctxt "#30418"
+msgid "Nothing shown starts with that, but {0} in the whole list do. Hide those?"
+msgstr "Nothing shown starts with that, but {0} in the whole list do. Hide those?"
