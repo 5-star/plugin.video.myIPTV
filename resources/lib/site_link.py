@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Add a service through starmovies.org/myiptv: Kodi shows a code and the details are typed on a phone or computer."""
+import base64
 import json
+import zlib
 from urllib.error import HTTPError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
@@ -14,7 +16,7 @@ USER_AGENT = 'myIPTV (Kodi)'
 
 def _post(path, payload):
     # The server answers 411 to a POST without a body, so there is always one (at least "{}").
-    request = Request(BASE_URL + path, data=json.dumps(payload).encode('utf-8'), method='POST',
+    request = Request(BASE_URL + path, data=json.dumps(payload, separators=(',', ':'), ensure_ascii=False).encode('utf-8'), method='POST',
                       headers={'Content-Type': 'application/json', 'Accept': 'application/json',
                                'User-Agent': USER_AGENT})
     try:
@@ -35,9 +37,33 @@ class RateLimited(Exception):
     """Too many requests; the site asks to try again later."""
 
 
+def pack(bundle):
+    """The bundle with its content deflated: long lists of hidden channels shrink to a small fraction, so they
+    fit the size the site accepts. The identifying fields stay readable."""
+    body = {k: v for k, v in bundle.items() if k not in ('app', 'version')}
+    raw = json.dumps(body, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+    return {'app': bundle.get('app'), 'version': bundle.get('version'),
+            'z': base64.b64encode(zlib.compress(raw, 9)).decode('ascii')}
+
+
+def unpack(bundle):
+    """Inverse of pack(); a bundle that was not packed is returned as it is. None when the content is damaged."""
+    if 'z' not in bundle:
+        return bundle
+    try:
+        raw = zlib.decompressobj().decompress(base64.b64decode(bundle['z']), 20 * 1024 * 1024)
+        body = json.loads(raw.decode('utf-8'))
+    except (ValueError, zlib.error, TypeError):
+        return None
+    if not isinstance(body, dict):
+        return None
+    body.update(app=bundle.get('app'), version=bundle.get('version'))
+    return body
+
+
 def send(bundle):
     """Upload a settings bundle for another Kodi; returns {code, expires_in}."""
-    status, data = _post('/api/myiptv/send', {'bundle': bundle})
+    status, data = _post('/api/myiptv/send', {'bundle': pack(bundle)})
     if status == 200 and data.get('code'):
         return data
     if status == 413:
@@ -51,7 +77,7 @@ def receive(code):
     """Fetch the bundle behind a code, once. None when the code is wrong, expired or already used."""
     status, data = _post('/api/myiptv/receive', {'code': code})
     if status == 200 and isinstance(data.get('bundle'), dict):
-        return data['bundle']
+        return unpack(data['bundle'])
     if status in (404, 410):
         return None
     if status == 429:
