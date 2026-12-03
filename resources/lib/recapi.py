@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Client of the recording server (Server): the requests of the addon's "Record" entries and the list of recordings."""
+"""Client of the recording server: the requests of the addon's "Record" entries and the list of recordings."""
 import calendar
 import json
 import re

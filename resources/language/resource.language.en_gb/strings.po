@@ -598,12 +598,12 @@ msgid "Recordings folder, for local recording (a local folder or an SMB share)"
 msgstr "Recordings folder, for local recording (a local folder or an SMB share)"
 
 msgctxt "#30396"
-msgid "Server address (recording server)"
-msgstr "Server address (recording server)"
+msgid "Recording server address"
+msgstr "Recording server address"
 
 msgctxt "#30399"
-msgid "Server key"
-msgstr "Server key"
+msgid "Recording server key"
+msgstr "Recording server key"
 
 msgctxt "#30400"
 msgid "Where to record"
@@ -622,8 +622,8 @@ msgid "The recording server answered: {0}"
 msgstr "The recording server answered: {0}"
 
 msgctxt "#30402"
-msgid "Enter the Server address and key in the settings first. Open the settings now?"
-msgstr "Enter the Server address and key in the settings first. Open the settings now?"
+msgid "Enter the recording server address and key in the settings first. Open the settings now?"
+msgstr "Enter the recording server address and key in the settings first. Open the settings now?"
 
 msgctxt "#30403"
 msgid "Remove from the list"

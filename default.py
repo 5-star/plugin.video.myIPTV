@@ -574,7 +574,7 @@ def _rec_key(url):
 
 
 def _server_status(max_age=20):
-    """[(id, status)] of the recordings on Server, kept for a few seconds so that a list does not ask every time."""
+    """[(id, status)] of the recordings on the recording server, kept for a few seconds so that a list does not ask every time."""
     cached = storage.load_json('serverstatus.json', {})
     if cached and time.time() - cached.get('ts', 0) < max_age:
         return cached.get('rows', [])
@@ -601,7 +601,7 @@ def _active_recordings():
     except Exception:
         pass
     try:
-        mine = storage.load_json('serverrecs.json', {})  # the channels this addon asked Server to record
+        mine = storage.load_json('serverrecs.json', {})  # the channels this addon asked the recording server to record
         if mine and recapi.configured():
             rows = dict(_server_status())
             for rec_id in list(mine):
@@ -611,7 +611,7 @@ def _active_recordings():
                     del mine[rec_id]
             storage.save_json('serverrecs.json', mine, compact=True)
     except Exception:
-        pass  # Server not reachable: no marks, and the list still opens
+        pass  # recording server not reachable: no marks, and the list still opens
     _ACTIVE = active
     return active
 
@@ -1273,7 +1273,7 @@ def epg_guide():
 # Recordings: the plugin only adds / changes the jobs; the service (service.py) does the recording
 # --------------------------------------------------------------------------
 def _use_server():
-    return xbmcaddon.Addon().getSetting('rec_mode') == 'Server'
+    return xbmcaddon.Addon().getSetting('rec_mode') not in ('', 'Local')
 
 
 def _rec_folder():
@@ -1287,7 +1287,7 @@ def _rec_folder():
 
 
 def _rec_ready():
-    """True when recordings can be made: the folder (local) or the Server address and key are set."""
+    """True when recordings can be made: the folder (local) or the recording server address and key are set."""
     if not _use_server():
         return bool(_rec_folder())
     if recapi.configured():
@@ -1305,7 +1305,7 @@ def _rec_pad(setting, default):
 
 
 def _server_call(method, path, payload=None):
-    """A request to Server; tells the user what went wrong and returns None when it failed."""
+    """A request to the recording server; tells the user what went wrong and returns None when it failed."""
     try:
         return recapi.call(method, path, payload)
     except recapi.ApiError as exc:
@@ -1411,7 +1411,7 @@ def record_catchup():
 
 
 def _server_rows():
-    """The recordings kept by Server, in the same shape as the local ones."""
+    """The recordings kept by the recording server, in the same shape as the local ones."""
     if not recapi.configured():
         return []
     try:
@@ -1424,7 +1424,7 @@ def _server_rows():
         return []
     hidden_ids = storage.load_json('serverhidden.json', [])
     ids = {str(item.get('id')) for item in listed}
-    if any(i not in ids for i in hidden_ids):  # forget the ones Server no longer has
+    if any(i not in ids for i in hidden_ids):  # forget the ones the server no longer has
         hidden_ids = [i for i in hidden_ids if i in ids]
         storage.save_json('serverhidden.json', hidden_ids)
     rows = []
@@ -1440,7 +1440,7 @@ def _server_rows():
 
 
 def recordings():
-    """The recordings: the ones in progress, the scheduled ones and the finished ones, here and on Server."""
+    """The recordings: the ones in progress, the scheduled ones and the finished ones, here and on the recording server."""
     with db.session() as conn:
         rows = [dict(r, src='local', label=' - '.join(p for p in (r['name'], r['title']) if p))
                 for r in db.rec_list(conn)]
@@ -1515,9 +1515,9 @@ def rec_remove():
     """Take a finished recording off the list, keeping its file."""
     if PARAMS.get('src') == 'server':
         rec_id = PARAMS.get('id', '')
-        if PARAMS.get('status') == 'failed':  # nothing was kept: Server can forget it
+        if PARAMS.get('status') == 'failed':  # nothing was kept: the server can forget it
             _server_call('DELETE', '/api/recordings/{0}'.format(rec_id))
-        else:  # Server has no "remove only": keep it there and leave it out of this list
+        else:  # the server has no "remove only": keep it there and leave it out of this list
             hidden_ids = storage.load_json('serverhidden.json', [])
             if rec_id not in hidden_ids:
                 hidden_ids.append(rec_id)
