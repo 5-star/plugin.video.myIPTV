@@ -113,6 +113,14 @@ def _save_queue():
         storage.save_json('playqueue.json', {'token': _QUEUE_TOKEN, 'items': _QUEUE}, compact=True)
 
 
+def _mark_playing(url):
+    """Tell the other add-ons (Last Played) that what is about to play was started from myIPTV."""
+    try:
+        xbmcgui.Window(10000).setProperty('myiptv.playing', url)
+    except Exception:
+        pass
+
+
 def play():
     """Play the clicked entry directly; remember its list so channel up / down can move through it."""
     url = net.with_agent(PARAMS.get('u', ''))
@@ -128,6 +136,7 @@ def play():
             storage.save_json('playing.json', {'items': [], 'pos': 0})
     except Exception:
         pass
+    _mark_playing(url)
     xbmcplugin.setResolvedUrl(HANDLE, True, xbmcgui.ListItem(path=url))
 
 
@@ -160,6 +169,7 @@ def step(direction):
                     item.setArt({'thumb': entry['t'], 'icon': entry['t']})
                 data['pos'] = target
                 storage.save_json('playing.json', data, compact=True)
+                _mark_playing(entry['u'])
                 player.play(entry['u'], item)
                 _show_video_fullscreen()
             return
@@ -1262,7 +1272,9 @@ def epg_guide():
             url = live_url
         else:
             url = build_url(action='noop')
-        xbmcplugin.addDirectoryItem(HANDLE, net.with_agent(url), li, isFolder=False)
+        # a programme on air plays through the add-on, which marks it as started from myIPTV
+        xbmcplugin.addDirectoryItem(HANDLE, build_url(action='play', u=net.with_agent(url)) if on_now else url,
+                                    li, isFolder=False)
     xbmcplugin.setContent(HANDLE, 'videos')
     # Keep the time order and show the full label (the default mask would show only the title).
     xbmcplugin.addSortMethod(HANDLE, xbmcplugin.SORT_METHOD_NONE, labelMask='%L')
@@ -1638,7 +1650,7 @@ def catchup():
         li.addContextMenuItems([(_ctx(L(30372)), 'RunPlugin({0})'.format(build_url(
             action='record_catchup', name=PARAMS.get('name', ''), url=url, logo=logo, title=prog['title'],
             minutes=minutes)))])
-        xbmcplugin.addDirectoryItem(HANDLE, net.with_agent(url), li, isFolder=False)
+        xbmcplugin.addDirectoryItem(HANDLE, build_url(action='play', u=net.with_agent(url)), li, isFolder=False)
     xbmcplugin.setContent(HANDLE, 'videos')
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
