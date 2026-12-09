@@ -9,8 +9,19 @@
     <setting id="rec_folder" type="folder" label="30369" source="auto" option="writeable" default=""/>
     <setting id="rec_server" type="text" label="30396" default=""/>
     <setting id="rec_key" type="text" label="30399" option="hidden" default=""/>
+    <setting id="rec_test" type="action" label="30435" action="RunPlugin(plugin://plugin.video.myIPTV/?action=rec_test)" option="close"/>
     <setting id="rec_pad_start" type="slider" label="30370" default="1" range="0,1,10" option="int"/>
     <setting id="rec_pad_end" type="slider" label="30371" default="5" range="0,1,30" option="int"/>
+  </category>
+  <category label="30420">
+    <setting id="db_backend" type="enum" label="30421" values="Local|MySQL" default="0" help="30434"/>
+    <setting id="mysql_host" type="text" label="30422" default="" visible="eq(-1,1)"/>
+    <setting id="mysql_port" type="number" label="30423" default="3306" visible="eq(-2,1)"/>
+    <setting id="mysql_user" type="text" label="30424" default="" visible="eq(-3,1)"/>
+    <setting id="mysql_password" type="text" label="30426" option="hidden" default="" visible="eq(-4,1)"/>
+    <setting id="mysql_database" type="text" label="30427" default="myiptv" visible="eq(-5,1)"/>
+    <setting id="mysql_test" type="action" label="30428" action="RunPlugin(plugin://plugin.video.myIPTV/?action=mysql_test)" option="close" visible="eq(-6,1)"/>
+    <setting id="device_id" type="text" label="30420" default="" visible="false"/>
   </category>
   <category label="30350">
     <setting id="transfer_send" type="action" label="30351" action="RunPlugin(plugin://plugin.video.myIPTV/?action=transfer_send)" option="close"/>

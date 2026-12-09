@@ -688,3 +688,87 @@ msgstr "Este canal já não está na lista do serviço (ou está escondido)."
 msgctxt "#30418"
 msgid "Nothing shown starts with that, but {0} in the whole list do. Hide those?"
 msgstr "Nada do que está mostrado começa por isso, mas {0} da lista completa começam. Esconder esses?"
+
+msgctxt "#30420"
+msgid "Database"
+msgstr "Base de dados"
+
+msgctxt "#30421"
+msgid "Where to keep the data"
+msgstr "Onde guardar os dados"
+
+msgctxt "#30422"
+msgid "MySQL server"
+msgstr "Servidor MySQL"
+
+msgctxt "#30423"
+msgid "Port"
+msgstr "Porta"
+
+msgctxt "#30424"
+msgid "User"
+msgstr "Utilizador"
+
+msgctxt "#30425"
+msgid "MySQL database not available: check the server in the settings"
+msgstr "Base de dados MySQL indisponível: verifique o servidor nas definições"
+
+msgctxt "#30426"
+msgid "Password"
+msgstr "Password"
+
+msgctxt "#30427"
+msgid "Database name"
+msgstr "Nome da base de dados"
+
+msgctxt "#30428"
+msgid "Test the connection"
+msgstr "Testar a ligação"
+
+msgctxt "#30430"
+msgid "MySQL connection OK"
+msgstr "Ligação MySQL OK"
+
+msgctxt "#30431"
+msgid "MySQL connection failed:[CR]{0}"
+msgstr "Falha na ligação MySQL:[CR]{0}"
+
+msgctxt "#30433"
+msgid "Choose MySQL and fill in the server first"
+msgstr "Escolha MySQL e preencha primeiro o servidor"
+
+msgctxt "#30434"
+msgid "Local keeps everything in a database on this Kodi. MySQL uses only the database of the MyIPTV site, shared with the site and other Kodis (services, lists, hidden items, downloaded lists and each Kodi's recordings); nothing is kept locally then. Both have the same tables."
+msgstr "Local guarda tudo numa base de dados neste Kodi. MySQL usa só a base de dados do site MyIPTV, partilhada com o site e com outros Kodis (serviços, listas, itens escondidos, listas descarregadas e as gravações de cada Kodi); nada fica guardado localmente. As duas têm as mesmas tabelas."
+
+msgctxt "#30435"
+msgid "Test the recording server"
+msgstr "Testar o servidor de gravações"
+
+msgctxt "#30436"
+msgid "Fill in the recording server address and key first"
+msgstr "Preencha primeiro o endereço e a chave do servidor de gravações"
+
+msgctxt "#30437"
+msgid "Recording server {0}:[CR]{1}"
+msgstr "Servidor de gravações {0}:[CR]{1}"
+
+msgctxt "#30438"
+msgid "The server answers, but does not accept the key"
+msgstr "O servidor responde, mas não aceita a chave"
+
+msgctxt "#30439"
+msgid "No recording service at this address (is it the right server?)"
+msgstr "Não há serviço de gravações neste endereço (é o servidor certo?)"
+
+msgctxt "#30440"
+msgid "Too many requests: try again in a minute"
+msgstr "Demasiados pedidos: tente daqui a um minuto"
+
+msgctxt "#30441"
+msgid "Cannot reach the server: {0}"
+msgstr "Não foi possível ligar ao servidor: {0}"
+
+msgctxt "#30442"
+msgid "Recording server {0}: OK[CR]{1} recordings on the server"
+msgstr "Servidor de gravações {0}: OK[CR]{1} gravações no servidor"

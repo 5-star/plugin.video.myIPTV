@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Hidden groups/channels (stored in SQLite), scoped per source."""
+"""Hidden groups/channels and the per-service "show hidden" override, kept in the database."""
 import db
-import storage
-
-_FLAG_FILE = 'hidden_flag.json'
 
 
 def hide_group(source_id, group):
@@ -87,8 +84,8 @@ def snapshot():
 
 
 def _showing_sources():
-    # Older versions stored one global {'enabled': bool}; that is simply ignored.
-    return set(storage.load_json(_FLAG_FILE, {}).get('sources', []))
+    with db.session() as conn:
+        return db.showing_hidden(conn)
 
 
 def is_show_hidden_enabled(source_id):
@@ -97,12 +94,8 @@ def is_show_hidden_enabled(source_id):
 
 
 def set_show_hidden(source_id, enabled):
-    showing = _showing_sources()
-    if enabled:
-        showing.add(source_id)
-    else:
-        showing.discard(source_id)
-    storage.save_json(_FLAG_FILE, {'sources': sorted(showing)})
+    with db.session() as conn:
+        db.set_showing_hidden(conn, source_id, enabled)
 
 
 def toggle_show_hidden(source_id):

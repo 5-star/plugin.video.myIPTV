@@ -688,3 +688,87 @@ msgstr "This channel is no longer in the service list (or is hidden)."
 msgctxt "#30418"
 msgid "Nothing shown starts with that, but {0} in the whole list do. Hide those?"
 msgstr "Nothing shown starts with that, but {0} in the whole list do. Hide those?"
+
+msgctxt "#30420"
+msgid "Database"
+msgstr "Database"
+
+msgctxt "#30421"
+msgid "Where to keep the data"
+msgstr "Where to keep the data"
+
+msgctxt "#30422"
+msgid "MySQL server"
+msgstr "MySQL server"
+
+msgctxt "#30423"
+msgid "Port"
+msgstr "Port"
+
+msgctxt "#30424"
+msgid "User"
+msgstr "User"
+
+msgctxt "#30425"
+msgid "MySQL database not available: check the server in the settings"
+msgstr "MySQL database not available: check the server in the settings"
+
+msgctxt "#30426"
+msgid "Password"
+msgstr "Password"
+
+msgctxt "#30427"
+msgid "Database name"
+msgstr "Database name"
+
+msgctxt "#30428"
+msgid "Test the connection"
+msgstr "Test the connection"
+
+msgctxt "#30430"
+msgid "MySQL connection OK"
+msgstr "MySQL connection OK"
+
+msgctxt "#30431"
+msgid "MySQL connection failed:[CR]{0}"
+msgstr "MySQL connection failed:[CR]{0}"
+
+msgctxt "#30433"
+msgid "Choose MySQL and fill in the server first"
+msgstr "Choose MySQL and fill in the server first"
+
+msgctxt "#30434"
+msgid "Local keeps everything in a database on this Kodi. MySQL uses only the database of the MyIPTV site, shared with the site and other Kodis (services, lists, hidden items, downloaded lists and each Kodi's recordings); nothing is kept locally then. Both have the same tables."
+msgstr "Local keeps everything in a database on this Kodi. MySQL uses only the database of the MyIPTV site, shared with the site and other Kodis (services, lists, hidden items, downloaded lists and each Kodi's recordings); nothing is kept locally then. Both have the same tables."
+
+msgctxt "#30435"
+msgid "Test the recording server"
+msgstr "Test the recording server"
+
+msgctxt "#30436"
+msgid "Fill in the recording server address and key first"
+msgstr "Fill in the recording server address and key first"
+
+msgctxt "#30437"
+msgid "Recording server {0}:[CR]{1}"
+msgstr "Recording server {0}:[CR]{1}"
+
+msgctxt "#30438"
+msgid "The server answers, but does not accept the key"
+msgstr "The server answers, but does not accept the key"
+
+msgctxt "#30439"
+msgid "No recording service at this address (is it the right server?)"
+msgstr "No recording service at this address (is it the right server?)"
+
+msgctxt "#30440"
+msgid "Too many requests: try again in a minute"
+msgstr "Too many requests: try again in a minute"
+
+msgctxt "#30441"
+msgid "Cannot reach the server: {0}"
+msgstr "Cannot reach the server: {0}"
+
+msgctxt "#30442"
+msgid "Recording server {0}: OK[CR]{1} recordings on the server"
+msgstr "Recording server {0}: OK[CR]{1} recordings on the server"

@@ -59,8 +59,7 @@ def _portable_hidden(key, label):
 
 def _series_names(source_id):
     with db.session() as conn:
-        return dict(conn.execute('SELECT series_id, name FROM xtream_series WHERE source_id = ?',
-                                 (source_id,)).fetchall())
+        return db.xtream_series_names(conn, source_id)
 
 
 def export_bundle(include_hidden, include_lists, include_services):

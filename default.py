@@ -461,6 +461,41 @@ def delete_list():
     refresh()
 
 
+def rec_test():
+    """Settings > Recordings: ask the recording server for the list, to check its address and key."""
+    import socket
+    from urllib.error import URLError
+    base, key = recapi.base_url(), recapi.api_key()
+    if not base or not key:
+        xbmcgui.Dialog().ok('myIPTV', L(30436))
+        return
+    try:
+        count = len(recapi.list_recordings(timeout=15))
+    except recapi.ApiError as exc:
+        reasons = {401: 30438, 403: 30438, 404: 30439, 429: 30440}
+        problem = L(reasons[exc.code]) if exc.code in reasons else 'HTTP {0} {1}'.format(exc.code, exc.message).strip()
+        xbmcgui.Dialog().ok('myIPTV', L(30437).format(base, problem))
+        return
+    except (URLError, socket.error, ValueError) as exc:
+        reason = getattr(exc, 'reason', exc)
+        xbmcgui.Dialog().ok('myIPTV', L(30437).format(base, L(30441).format(reason)))
+        return
+    xbmcgui.Dialog().ok('myIPTV', L(30442).format(base, count))
+
+
+def mysql_test():
+    """Settings > Database: connect to the MySQL database and check that its tables are there."""
+    settings = db.mysql_settings()
+    if not settings:
+        notify(L(30433), xbmcgui.NOTIFICATION_WARNING)
+        return
+    problem = db.mysql_check(settings)
+    if problem:
+        xbmcgui.Dialog().ok('myIPTV', L(30431).format(problem))
+    else:
+        notify(L(30430))
+
+
 def transfer_send():
     """Send hidden items, lists and (optionally) services to another Kodi through a code."""
     dialog = xbmcgui.Dialog()
@@ -690,6 +725,7 @@ def _ensure_m3u_cache(source, force=False):
     if meta and not force:
         days = m3u_refresh_days()
         if not _SYNC or not days or time.time() - meta[0] < days * 86400:
+            _m3u_archive_from_api(source)
             return True
 
     progress = xbmcgui.DialogProgressBG()
@@ -703,6 +739,7 @@ def _ensure_m3u_cache(source, force=False):
         if meta and meta[1] == digest:
             with db.session() as conn:
                 db.m3u_touch(conn, source_id)
+            _m3u_archive_from_api(source, retry=True)
             if force:
                 notify(L(30317))
             return True
@@ -711,6 +748,7 @@ def _ensure_m3u_cache(source, force=False):
         with db.session() as conn:
             added, removed = db.m3u_store(conn, source_id, channels, digest)
         progress.update(85)
+        _m3u_archive_from_api(source, retry=True)
         if meta:
             notify(L(30316).format(added, removed))
         return True
@@ -722,6 +760,36 @@ def _ensure_m3u_cache(source, force=False):
         return False
     finally:
         progress.close()
+
+
+def _m3u_archive_from_api(source, retry=False):
+    """Catch-up channels of an Xtream-generated M3U list (get.php) whose playlist does not say which channels
+    have it: asked of the panel's API (tv_archive) and matched to the list by stream id.
+
+    Only when the playlist declared none. Without retry it is asked once per cached list (cleared when the
+    list changes), so opening menus does not query the panel every time.
+    """
+    source_id = source['id']
+    with db.session() as conn:
+        if db.archive_streams(conn, source_id) or (not retry and db.archive_api_checked(conn, source_id)):
+            return
+    client = _archive_client(source, timeout=60)
+    if not client:
+        return
+    days = {}
+    try:
+        for item in client.iter_json_array('get_live_streams'):
+            if str(item.get('tv_archive')) == '1':
+                days[str(item.get('stream_id'))] = _safe_int(item.get('tv_archive_duration'))
+    except Exception as exc:
+        xbmc.log('myIPTV: catch-up channels from the panel failed: {0!r}'.format(exc), xbmc.LOGWARNING)
+    with db.session() as conn:
+        if days:
+            by_stream = db.m3u_live_channels_by_stream(conn, source_id)  # in playlist order
+            entries = [(sid, days[sid], name, logo, grp, key)
+                       for sid, (key, name, logo, grp) in by_stream.items() if sid in days]
+            db.archive_store(conn, source_id, entries)
+        db.archive_api_mark(conn, source_id)
 
 
 _KIND_LABELS = {'live': 30235, 'vod': 30236, 'series': 30237}
@@ -2230,6 +2298,8 @@ ROUTES = {
     'add_list_site': add_list_site,
     'transfer_send': transfer_send,
     'transfer_receive': transfer_receive,
+    'mysql_test': mysql_test,
+    'rec_test': rec_test,
     'edit_list': edit_list,
     'delete_list': delete_list,
     'open_settings': open_settings,
@@ -2285,4 +2355,10 @@ def router():
 
 
 if __name__ == '__main__':
-    router()
+    try:
+        router()
+    except db.DatabaseUnavailable as exc:  # MySQL chosen and not reachable: already logged and told to the user
+        xbmc.log('myIPTV: {0} not done, database not available: {1}'.format(PARAMS.get('action') or 'menu', exc),
+                 xbmc.LOGWARNING)
+        if HANDLE >= 0:
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=False)

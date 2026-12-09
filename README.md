@@ -9,3 +9,21 @@ Install it from the 5 Star repository: <https://github.com/5-star/repository.5st
 Menus and search read a local database; the services are downloaded when you add them, every few days (setting) or
 when you ask. The guide, catch-up programmes and the episodes of an Xtream series are asked of the service only when
 you open them.
+
+## Database: Local or MySQL
+
+Everything the add-on keeps (services, custom lists, hidden groups and channels, "show hidden", the downloaded lists,
+catch-up and Xtream indexes, recordings) is in one database with the tables of the MyIPTV site, in one of two places
+(*myIPTV settings → Database*):
+
+- **Local** (default): an SQLite file on this Kodi (`myiptv.db` in the add-on's data folder). The add-on creates it
+  and keeps its tables equal to the schema; data of versions before 1.20 (old tables, `sources.json`,
+  `playlists.json`) is moved into it on the first start. MySQL is never used.
+- **MySQL**: only the MyIPTV site's database, shared with the site and with other Kodis set up the same way; nothing
+  is kept locally. Fill in server, port, user, password and database name and use **Test the connection**. The tables
+  are created on the server by the site's scripts (`Scripts/002_CreateDatabase_MySql.sql`, `004_XtreamNames.sql` and
+  `005_Recordings.sql`); the add-on never changes them. Each Kodi only sees and runs its own recordings. If the server
+  cannot be reached the add-on says so and does nothing until it can.
+
+The connection uses TLS whenever the server offers it, so MySQL 8 and 9 accounts (`caching_sha2_password`) work as
+they are. The bundled [PyMySQL](https://github.com/PyMySQL/PyMySQL) driver (MIT licence) is in `resources/lib/pymysql`.
