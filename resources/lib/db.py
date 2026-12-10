@@ -27,6 +27,7 @@ import m3u_parser
 import storage
 
 _DB_NAME = 'myiptv.db'
+LOCAL_DB = _DB_NAME  # the Local database's file, in the add-on's data folder
 _CHUNK = 500
 
 KINDS = ('live', 'vod', 'series')
@@ -404,10 +405,9 @@ def _migrate_old_local(conn):
             set_showing_hidden(conn, source_id, True)
         for table in old:
             conn.execute('DROP TABLE IF EXISTS {0}'.format(table))
-    for name in files:  # kept as a copy, no longer read
-        path = os.path.join(storage.profile_path(), name)
+    for name in files:  # now in the tables: the files go
         try:
-            os.replace(path, path + '.old')
+            os.remove(os.path.join(storage.profile_path(), name))
         except OSError:
             pass
     if old:
@@ -589,6 +589,40 @@ def list_hidden_channels(conn):
 def clear_hidden_for_source(conn, source_id):
     for table in ('HiddenGroups', 'HiddenChannels', 'ShowingHidden'):
         conn.execute('DELETE FROM {0} WHERE SourceId = ?'.format(table), (source_id,))
+
+
+# ------------------------------------------------------------------ recording server
+# What myIPTV keeps about the recordings of the recording server lives in HiddenChannels, under two reserved
+# service ids that no service can have (ids are hex), so it is in the chosen database like everything else and
+# every Kodi on the same MySQL database sees it:
+#   REC_HIDDEN: Key = recording id, taken off the list (the file stays on the server)
+#   REC_MINE:   Key = recording id, Label = the hash of the channel it records (marks the channel as recording)
+REC_HIDDEN = '~rec-hidden'
+REC_MINE = '~rec-mine'
+
+
+def rec_server_hidden(conn):
+    return {r[0] for r in conn.execute('SELECT `Key` FROM HiddenChannels WHERE SourceId = ?', (REC_HIDDEN,)).fetchall()}
+
+
+def rec_server_hide(conn, rec_id):
+    hide_channel(conn, REC_HIDDEN, str(rec_id), '')
+
+
+def rec_server_mine(conn):
+    """{recording id: channel hash} of the live recordings myIPTV asked the server for."""
+    return {r[0]: r[1] for r in conn.execute('SELECT `Key`, Label FROM HiddenChannels WHERE SourceId = ?',
+                                             (REC_MINE,)).fetchall()}
+
+
+def rec_server_mine_add(conn, rec_id, channel_hash):
+    hide_channel(conn, REC_MINE, str(rec_id), channel_hash)
+
+
+def rec_server_forget(conn, rec_id):
+    """Drop what is kept about a recording the server no longer has (or no longer records)."""
+    for source_id in (REC_HIDDEN, REC_MINE):
+        unhide_channel(conn, source_id, str(rec_id))
 
 
 # ------------------------------------------------------------------ M3U lists

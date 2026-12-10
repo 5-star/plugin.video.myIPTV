@@ -110,7 +110,7 @@ def add_playable(url, li):
 
 def _save_queue():
     if _QUEUE:
-        storage.save_json('playqueue.json', {'token': _QUEUE_TOKEN, 'items': _QUEUE}, compact=True)
+        storage.save_mem('playqueue', {'token': _QUEUE_TOKEN, 'items': _QUEUE})
 
 
 def _mark_playing(url):
@@ -126,14 +126,13 @@ def play():
     url = net.with_agent(PARAMS.get('u', ''))
     try:
         index = int(PARAMS.get('i', '-1'))
-        data = storage.load_json('playqueue.json', {})
+        data = storage.load_mem('playqueue', {})
         items = data.get('items') or []
         if data.get('token') == PARAMS.get('t') and 0 <= index < len(items):
             start = max(0, index - PLAY_WINDOW)
-            storage.save_json('playing.json', {'items': items[start:index + PLAY_WINDOW + 1], 'pos': index - start},
-                              compact=True)
+            storage.save_mem('playing', {'items': items[start:index + PLAY_WINDOW + 1], 'pos': index - start})
         else:
-            storage.save_json('playing.json', {'items': [], 'pos': 0})
+            storage.save_mem('playing', {'items': [], 'pos': 0})
     except Exception:
         pass
     _mark_playing(url)
@@ -155,7 +154,7 @@ def _show_video_fullscreen():
 def step(direction):
     """Channel up / down: play the next / previous entry of the list the playing one came from."""
     try:
-        data = storage.load_json('playing.json', {})
+        data = storage.load_mem('playing', {})
         items = data.get('items') or []
         pos = int(data.get('pos', 0))
         player = xbmc.Player()
@@ -168,7 +167,7 @@ def step(direction):
                 if entry.get('t'):
                     item.setArt({'thumb': entry['t'], 'icon': entry['t']})
                 data['pos'] = target
-                storage.save_json('playing.json', data, compact=True)
+                storage.save_mem('playing', data)
                 _mark_playing(entry['u'])
                 player.play(entry['u'], item)
                 _show_video_fullscreen()
@@ -615,21 +614,23 @@ _ACTIVE = None
 
 
 def _rec_key(url):
-    return recapi.live_recording_url((url or '').split('|')[0])
+    """The channel a live recording records, as a short hash (kept in the database for the server's recordings)."""
+    address = recapi.live_recording_url((url or '').split('|')[0])
+    return hashlib.sha1(address.encode('utf-8')).hexdigest()
 
 
 def _server_status(max_age=20):
     """[(id, status)] of the recordings on the recording server, kept for a few seconds so that a list does not ask every time."""
-    cached = storage.load_json('serverstatus.json', {})
+    cached = storage.load_mem('serverstatus', {})
     if cached and time.time() - cached.get('ts', 0) < max_age:
         return cached.get('rows', [])
     rows = [(str(r.get('id')), r.get('status')) for r in recapi.list_recordings(timeout=4)]
-    storage.save_json('serverstatus.json', {'ts': time.time(), 'rows': rows}, compact=True)
+    storage.save_mem('serverstatus', {'ts': time.time(), 'rows': rows})
     return rows
 
 
 def _forget_server_status():
-    storage.save_json('serverstatus.json', {}, compact=True)
+    storage.save_mem('serverstatus', {})
 
 
 def _active_recordings():
@@ -646,15 +647,20 @@ def _active_recordings():
     except Exception:
         pass
     try:
-        mine = storage.load_json('serverrecs.json', {})  # the channels this addon asked the recording server to record
+        with db.session() as conn:  # the channels myIPTV asked the recording server to record
+            mine = db.rec_server_mine(conn)
         if mine and recapi.configured():
             rows = dict(_server_status())
-            for rec_id in list(mine):
+            gone = []
+            for rec_id, channel in mine.items():
                 if rows.get(rec_id) == 'recording':
-                    active[mine[rec_id]] = ('server', rec_id)
+                    active[channel] = ('server', rec_id)
                 elif rec_id not in rows or rows[rec_id] not in ('scheduled', 'recording'):
-                    del mine[rec_id]
-            storage.save_json('serverrecs.json', mine, compact=True)
+                    gone.append(rec_id)
+            if gone:
+                with db.session() as conn:
+                    for rec_id in gone:
+                        db.unhide_channel(conn, db.REC_MINE, rec_id)
     except Exception:
         pass  # recording server not reachable: no marks, and the list still opens
     _ACTIVE = active
@@ -1139,7 +1145,7 @@ def global_search():
     token = PARAMS.get('n', '')
     term = PARAMS.get('term')
     if not term and token:
-        saved = storage.load_json('search_last.json', {})
+        saved = storage.load_mem('search_last', {})
         if saved.get('n') == token:
             term = saved.get('term')
     if not term:
@@ -1147,7 +1153,7 @@ def global_search():
         if not term:
             return main_menu()
         if token:
-            storage.save_json('search_last.json', {'n': token, 'term': term})
+            storage.save_mem('search_last', {'n': token, 'term': term})
 
     snap = hidden.snapshot()
     collected = []  # (url, li, is_folder, base_label, source_name)
@@ -1415,9 +1421,8 @@ def _rec_add(kind, name, title, url, logo, start_ts, end_ts):
             return
         _forget_server_status()
         if kind == 'live' and isinstance(created, dict) and created.get('id') is not None:
-            mine = storage.load_json('serverrecs.json', {})
-            mine[str(created['id'])] = _rec_key(url)
-            storage.save_json('serverrecs.json', mine, compact=True)
+            with db.session() as conn:
+                db.rec_server_mine_add(conn, created['id'], _rec_key(url))
     else:
         with db.session() as conn:
             db.rec_add(conn, kind, name, title, url, logo, start_ts, end_ts)
@@ -1502,14 +1507,27 @@ def _server_rows():
     except Exception as exc:
         notify(L(30398).format(exc), xbmcgui.NOTIFICATION_ERROR)
         return []
-    hidden_ids = storage.load_json('serverhidden.json', [])
+    with db.session() as conn:
+        hidden_ids = db.rec_server_hidden(conn)
     ids = {str(item.get('id')) for item in listed}
-    if any(i not in ids for i in hidden_ids):  # forget the ones the server no longer has
-        hidden_ids = [i for i in hidden_ids if i in ids]
-        storage.save_json('serverhidden.json', hidden_ids)
+    # taken off this list before, but with no file on the server: nothing is kept, so the server forgets it and it
+    # leaves the other Kodis' lists too
+    for item in listed:
+        rec_id = str(item.get('id'))
+        if rec_id in hidden_ids and not recapi.download_url(item) and item.get('status') not in ('scheduled', 'recording', 'stopping'):
+            try:
+                recapi.call('DELETE', '/api/recordings/{0}'.format(rec_id), timeout=4)
+                ids.discard(rec_id)
+            except Exception as exc:  # noqa: BLE001 - it stays hidden here and is tried again next time
+                xbmc.log('myIPTV: recording {0} not removed from the server: {1!r}'.format(rec_id, exc), xbmc.LOGWARNING)
+    gone = [i for i in hidden_ids if i not in ids]
+    if gone:  # forget the ones the server no longer has
+        with db.session() as conn:
+            for rec_id in gone:
+                db.rec_server_forget(conn, rec_id)
     rows = []
     for item in listed:
-        if str(item.get('id')) in hidden_ids:
+        if str(item.get('id')) in hidden_ids or str(item.get('id')) not in ids:
             continue
         start, end = recapi.parse_iso(item.get('start')), recapi.parse_iso(item.get('end'))
         rows.append({'src': 'server', 'id': item.get('id'), 'label': item.get('name') or item.get('title') or '?',
@@ -1521,6 +1539,7 @@ def _server_rows():
 
 def recordings():
     """The recordings: the ones in progress, the scheduled ones and the finished ones, here and on the recording server."""
+    _clean_profile()
     with db.session() as conn:
         rows = [dict(r, src='local', label=' - '.join(p for p in (r['name'], r['title']) if p))
                 for r in db.rec_list(conn)]
@@ -1554,7 +1573,8 @@ def recordings():
                 build_url(action='rec_stop', src=row['src'], id=row['id'], status=status))))
         else:
             context.append((_ctx(L(30403)), 'RunPlugin({0})'.format(
-                build_url(action='rec_remove', src=row['src'], id=row['id'], status=status))))
+                build_url(action='rec_remove', src=row['src'], id=row['id'], status=status,
+                          file='1' if row['dest'] else '0'))))
             if row['dest']:  # there is a file to delete
                 context.append((_ctx(L(30404)), 'RunPlugin({0})'.format(
                     build_url(action='rec_delete', src=row['src'], id=row['id']))))
@@ -1595,13 +1615,12 @@ def rec_remove():
     """Take a finished recording off the list, keeping its file."""
     if PARAMS.get('src') == 'server':
         rec_id = PARAMS.get('id', '')
-        if PARAMS.get('status') == 'failed':  # nothing was kept: the server can forget it
+        if PARAMS.get('status') == 'failed' or PARAMS.get('file') == '0':
+            # nothing was kept (failed, or its file is gone): the server forgets it, so it leaves every Kodi's list
             _server_call('DELETE', '/api/recordings/{0}'.format(rec_id))
-        else:  # the server has no "remove only": keep it there and leave it out of this list
-            hidden_ids = storage.load_json('serverhidden.json', [])
-            if rec_id not in hidden_ids:
-                hidden_ids.append(rec_id)
-            storage.save_json('serverhidden.json', hidden_ids)
+        else:  # the server has no "remove only": it stays there, and the database keeps it off the list
+            with db.session() as conn:  # (of every Kodi on the same MySQL database)
+                db.rec_server_hide(conn, rec_id)
     else:
         with db.session() as conn:
             db.rec_delete(conn, int(PARAMS.get('id', 0)))
@@ -2339,10 +2358,42 @@ ROUTES = {
 }
 
 
+def _clean_profile():
+    """Keep in the add-on's data folder only what the chosen database needs: settings.xml, plus myiptv.db in Local.
+
+    Before 1.20.1 some state was kept in files whatever the database chosen. What is data in them (the server
+    recordings taken off the list, the ones myIPTV asked for) goes to the chosen database first. In Local, opening
+    the database has already moved the files of versions before 1.20 into it. In MySQL everything is in the
+    site's database, so the local database and the old files are not needed and go too."""
+    folder = storage.profile_path()
+    try:
+        names = [n for n in os.listdir(folder) if os.path.isfile(os.path.join(folder, n))]
+    except OSError:
+        return
+    keep = {'settings.xml'}
+    if not db.mysql_settings():
+        keep |= {db.LOCAL_DB, db.LOCAL_DB + '-journal', db.LOCAL_DB + '-wal', db.LOCAL_DB + '-shm'}
+    extra = [n for n in names if n not in keep]
+    if not extra:
+        return
+    with db.session() as conn:  # the chosen database answers (MySQL down: DatabaseUnavailable, nothing is deleted)
+        for rec_id in storage.load_json('serverhidden.json', None) or []:
+            db.rec_server_hide(conn, rec_id)
+        for rec_id, address in (storage.load_json('serverrecs.json', None) or {}).items():
+            db.rec_server_mine_add(conn, rec_id, _rec_key(address))
+    for name in extra:  # (in Local, the session above may already have moved and deleted some)
+        try:
+            if os.path.exists(os.path.join(folder, name)):
+                os.remove(os.path.join(folder, name))
+        except OSError as exc:
+            xbmc.log('myIPTV: {0} not deleted: {1!r}'.format(name, exc), xbmc.LOGWARNING)
+
+
 def router():
     action = PARAMS.get('action')
     handler = ROUTES.get(action)
     if action is None or handler is None:  # the main menu (also the first thing the user opens)
+        _clean_profile()
         ensure_keymap()
         update_on_start()
         main_menu()
