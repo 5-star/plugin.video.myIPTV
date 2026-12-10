@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """myIPTV - Kodi addon: M3U/M3U8 and Xtream Codes (CX) IPTV player."""
+import calendar
 import hashlib
 import math
 import os
@@ -1383,6 +1384,16 @@ def _rec_ready():
     return False
 
 
+def _catchup_padded(start, minutes, pad_start, pad_end):
+    """The archive's start ('YYYY-MM-DD HH:MM:SS', the service's own clock) moved pad_start minutes earlier, and the
+    minutes to ask for with both margins; unchanged when the start cannot be read."""
+    try:
+        moved = time.gmtime(calendar.timegm(time.strptime(start[:16], '%Y-%m-%d %H:%M')) - pad_start * 60)
+    except (ValueError, TypeError):
+        return start, minutes
+    return time.strftime('%Y-%m-%d %H:%M:00', moved), minutes + pad_start + pad_end
+
+
 def _rec_pad(setting, default):
     try:
         return max(0, int(xbmcaddon.Addon().getSetting(setting))) * 60
@@ -1412,6 +1423,7 @@ def _rec_add(kind, name, title, url, logo, start_ts, end_ts):
         payload = {'name': label, 'title': title or name, 'url': recapi.live_recording_url(url) if kind == 'live' else url}
         if kind == 'catchup':
             payload['catchup'] = True
+            payload['aired'] = recapi.iso(start_ts)
         else:
             payload['end'] = recapi.iso(end_ts)
             if start_ts > time.time() + 30:
@@ -1490,9 +1502,13 @@ def record_catchup():
         return
     now = int(time.time())
     minutes = max(1, int(PARAMS.get('minutes', 1)))
+    try:  # when it was broadcast: it names the recording; it starts now all the same
+        aired = min(int(PARAMS.get('aired') or now), now)
+    except ValueError:
+        aired = now
     # the archive may send it as fast as it can or in real time: leave room for both
     _rec_add('catchup', PARAMS.get('name', ''), PARAMS.get('title', ''), PARAMS.get('url', ''),
-             PARAMS.get('logo', ''), now, now + minutes * 60 + 600)
+             PARAMS.get('logo', ''), aired, now + minutes * 60 + 600)
 
 
 def _server_rows():
@@ -1726,6 +1742,7 @@ def catchup():
         return
     if not programmes:
         notify(L(30332))
+    pad_start, pad_end = _rec_pad('rec_pad_start', 1) // 60, _rec_pad('rec_pad_end', 5) // 60
     for prog in programmes:
         minutes = max(1, int(math.ceil((prog['stop_ts'] - prog['start_ts']) / 60.0)))
         when = time.strftime('%d/%m %H:%M', time.localtime(prog['start_ts']))
@@ -1734,9 +1751,12 @@ def catchup():
         li.setInfo('video', {'title': prog['title'], 'plot': prog['description'], 'duration': minutes * 60})
         li.setProperty('IsPlayable', 'true')
         url = client.timeshift_url(stream_id, prog['start'], minutes)
+        # recorded with the same minutes before and after as a live recording
+        rec_start, rec_minutes = _catchup_padded(prog['start'], minutes, pad_start, pad_end)
         li.addContextMenuItems([(_ctx(L(30372)), 'RunPlugin({0})'.format(build_url(
-            action='record_catchup', name=PARAMS.get('name', ''), url=url, logo=logo, title=prog['title'],
-            minutes=minutes)))])
+            action='record_catchup', name=PARAMS.get('name', ''), logo=logo, title=prog['title'],
+            url=client.timeshift_url(stream_id, rec_start, rec_minutes), minutes=rec_minutes,
+            aired=int(prog['start_ts']))))])
         xbmcplugin.addDirectoryItem(HANDLE, build_url(action='play', u=net.with_agent(url)), li, isFolder=False)
     xbmcplugin.setContent(HANDLE, 'videos')
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)

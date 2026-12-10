@@ -32,5 +32,9 @@ up / down, the last search, a few-second cache of the server's list) is kept in 
 The add-on's data folder keeps only `settings.xml`, plus `myiptv.db` in Local: any other file there (old versions'
 files, and in MySQL the local database) is deleted when the add-on opens, once the chosen database answers.
 
+A catch-up recording is asked of the archive with the same minutes before and after as a live one, and is named after
+the day and time the programme was broadcast, not when it was recorded (on the recording server too, which gets that
+time as `aired`).
+
 The connection uses TLS whenever the server offers it, so MySQL 8 and 9 accounts (`caching_sha2_password`) work as
 they are. The bundled [PyMySQL](https://github.com/PyMySQL/PyMySQL) driver (MIT licence) is in `resources/lib/pymysql`.

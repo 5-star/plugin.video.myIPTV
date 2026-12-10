@@ -161,13 +161,14 @@ class Recording(object):
             self.notify('folder', True)
             return
         label = ' - '.join(p for p in (job['name'], job['title']) if p)
-        started = time.time()
         live = job['kind'] == 'live'
-        dest = self.folder + file_name(job['name'], job['title'], started)
+        # a catch-up is named after the time it was broadcast (its start), the others after when they start
+        stamp = job['start_ts'] if job['kind'] == 'catchup' else time.time()
+        dest = self.folder + file_name(job['name'], job['title'], stamp)
         count = 1
         while xbmcvfs.exists(dest):  # never overwrite an earlier recording
             count += 1
-            dest = self.folder + file_name(job['name'], job['title'], started)[:-3] + '({0}).ts'.format(count)
+            dest = self.folder + file_name(job['name'], job['title'], stamp)[:-3] + '({0}).ts'.format(count)
         url = live_recording_url(job['url']) if live else job['url']
         try:
             self.out = xbmcvfs.File(dest, 'w')

@@ -49,7 +49,9 @@ def _recover():
         now = time.time()
         for job in db.rec_with_status(conn, 'recording', 'stopping'):
             if job['status'] == 'recording' and job['end_ts'] > now + 60:
-                db.rec_update(conn, job['id'], status='scheduled', start_ts=int(now))
+                # a catch-up keeps its start: it is when it was broadcast, and it names the file
+                start = job['start_ts'] if job['kind'] == 'catchup' else int(now)
+                db.rec_update(conn, job['id'], status='scheduled', start_ts=start)
             else:
                 db.rec_update(conn, job['id'], status='done' if job['bytes'] or job['dest'] else 'failed')
 
