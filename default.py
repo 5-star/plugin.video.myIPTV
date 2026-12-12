@@ -1606,6 +1606,16 @@ def _server_rows():
     return rows
 
 
+def _rec_period(start_ts, end_ts):
+    """'20/12 21:00-23:30' (24-hour clock); the end's day too when it ends on another day."""
+    start = time.localtime(start_ts)
+    text = time.strftime('%d/%m %H:%M', start)
+    if not end_ts:
+        return text
+    end = time.localtime(end_ts)
+    return text + '\u2013' + time.strftime('%H:%M' if end[:3] == start[:3] else '%d/%m %H:%M', end)
+
+
 def recordings():
     """The recordings: the ones in progress, the scheduled ones and the finished ones, here and on the recording server."""
     _clean_profile()
@@ -1624,9 +1634,10 @@ def recordings():
         text, colour = status_labels.get(status, (status, 'grey'))
         label = row['label']
         if status == 'scheduled':
-            detail = time.strftime('%d/%m %H:%M', time.localtime(row['start_ts']))
+            detail = _rec_period(row['start_ts'], row['end_ts'])
         elif status in ('recording', 'stopping') and row['end_ts']:
-            detail = '-> ' + time.strftime('%H:%M', time.localtime(row['end_ts']))
+            detail = (_rec_period(row['start_ts'], row['end_ts']) if row['start_ts']
+                      else '-> ' + time.strftime('%H:%M', time.localtime(row['end_ts'])))
         elif status in ('done', 'stopped') and row['bytes']:
             detail = '{0:.0f} MB'.format(float(row['bytes']) / 1048576.0)
         else:
