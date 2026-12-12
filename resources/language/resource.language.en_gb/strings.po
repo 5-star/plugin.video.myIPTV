@@ -772,3 +772,31 @@ msgstr "Cannot reach the server: {0}"
 msgctxt "#30442"
 msgid "Recording server {0}: OK[CR]{1} recordings on the server"
 msgstr "Recording server {0}: OK[CR]{1} recordings on the server"
+
+msgctxt "#30443"
+msgid "Schedule recording..."
+msgstr "Schedule recording..."
+
+msgctxt "#30444"
+msgid "Recording day"
+msgstr "Recording day"
+
+msgctxt "#30445"
+msgid "Start time"
+msgstr "Start time"
+
+msgctxt "#30446"
+msgid "End time"
+msgstr "End time"
+
+msgctxt "#30447"
+msgid "Invalid date"
+msgstr "Invalid date"
+
+msgctxt "#30448"
+msgid "That time has already passed"
+msgstr "That time has already passed"
+
+msgctxt "#30449"
+msgid "Maximum duration: 12 hours"
+msgstr "Maximum duration: 12 hours"

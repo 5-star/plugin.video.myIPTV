@@ -692,6 +692,8 @@ def _apply_live_extras(li, context, source_id, name, logo, url, catchup_id=None,
         record_url = build_url(action='record_live', source_id=source_id, name=name, logo=logo, url=url,
                                stream_id=epg_id or '')
         context.append((_ctx(L(30372)), 'RunPlugin({0})'.format(record_url)))
+    schedule_url = build_url(action='record_schedule', source_id=source_id, name=name, logo=logo, url=url)
+    context.append((_ctx(L(30443)), 'RunPlugin({0})'.format(schedule_url)))
     if epg_id:
         context.insert(0, _epg_context(source_id, epg_id, name, logo, url))
     if catchup_id:
@@ -1480,6 +1482,57 @@ def record_live():
         if not (PARAMS.get('stream_id') and title and choice == 0):
             title = ''
     _rec_add('live', name, title, PARAMS.get('url', ''), PARAMS.get('logo', ''), now, end)
+
+
+def _parse_numbers(value, sep, count):
+    """The numbers of a Kodi numeric dialog answer ('12/ 3/2026', ' 9:05'), or None when it cannot be read."""
+    parts = [p.strip() for p in (value or '').split(sep)]
+    if len(parts) != count or not all(p.isdigit() for p in parts):
+        return None
+    return [int(p) for p in parts]
+
+
+def _ask_time(heading, default):
+    """A time of day from the user as (hour, minute), or None when cancelled or not valid."""
+    numbers = _parse_numbers(xbmcgui.Dialog().numeric(2, heading, default), ':', 2)
+    if not numbers or numbers[0] > 23 or numbers[1] > 59:
+        return None
+    return numbers[0], numbers[1]
+
+
+def record_schedule():
+    """Schedule a recording of a live channel for a day and a start and end time chosen by the user."""
+    if not _rec_ready():
+        return
+    now = time.localtime()
+    day = _parse_numbers(xbmcgui.Dialog().numeric(1, L(30444), time.strftime('%d/%m/%Y', now)), '/', 3)
+    if not day:
+        return
+    begin = _ask_time(L(30445), time.strftime('%H:%M', now))
+    if not begin:
+        return
+    end = _ask_time(L(30446), time.strftime('%H:%M', time.localtime(time.time() + 3600)))
+    if not end:
+        return
+    try:
+        start_ts = int(time.mktime((day[2], day[1], day[0], begin[0], begin[1], 0, 0, 0, -1)))
+        end_ts = int(time.mktime((day[2], day[1], day[0], end[0], end[1], 0, 0, 0, -1)))
+    except (OverflowError, ValueError):
+        notify(L(30447), xbmcgui.NOTIFICATION_ERROR)
+        return
+    if time.localtime(start_ts)[:3] != (day[2], day[1], day[0]):  # e.g. 31/02
+        notify(L(30447), xbmcgui.NOTIFICATION_ERROR)
+        return
+    if end_ts <= start_ts:  # ends after midnight
+        end_ts += 24 * 3600
+    if end_ts <= time.time():
+        notify(L(30448), xbmcgui.NOTIFICATION_ERROR)
+        return
+    if end_ts - start_ts > 12 * 3600:
+        notify(L(30449), xbmcgui.NOTIFICATION_ERROR)
+        return
+    _rec_add('live', PARAMS.get('name', ''), '', PARAMS.get('url', ''), PARAMS.get('logo', ''),
+             max(start_ts, int(time.time())), end_ts)
 
 
 def record_programme():
@@ -2355,6 +2408,7 @@ ROUTES = {
     'recordings': recordings,
     'record_live': record_live,
     'record_programme': record_programme,
+    'record_schedule': record_schedule,
     'record_catchup': record_catchup,
     'rec_stop': rec_stop,
     'rec_delete': rec_delete,

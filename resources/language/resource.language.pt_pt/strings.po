@@ -772,3 +772,31 @@ msgstr "Não foi possível ligar ao servidor: {0}"
 msgctxt "#30442"
 msgid "Recording server {0}: OK[CR]{1} recordings on the server"
 msgstr "Servidor de gravações {0}: OK[CR]{1} gravações no servidor"
+
+msgctxt "#30443"
+msgid "Schedule recording..."
+msgstr "Agendar gravação..."
+
+msgctxt "#30444"
+msgid "Recording day"
+msgstr "Dia da gravação"
+
+msgctxt "#30445"
+msgid "Start time"
+msgstr "Hora de início"
+
+msgctxt "#30446"
+msgid "End time"
+msgstr "Hora de fim"
+
+msgctxt "#30447"
+msgid "Invalid date"
+msgstr "Data inválida"
+
+msgctxt "#30448"
+msgid "That time has already passed"
+msgstr "Essa hora já passou"
+
+msgctxt "#30449"
+msgid "Maximum duration: 12 hours"
+msgstr "Duração máxima: 12 horas"

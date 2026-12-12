@@ -36,5 +36,9 @@ A catch-up recording is asked of the archive with the same minutes before and af
 the day and time the programme was broadcast, not when it was recorded (on the recording server too, which gets that
 time as `aired`).
 
+A live channel's context menu also has *Schedule recording...*: it asks for the day, the start time and the end time
+(an end before the start means the next day; at most 12 hours) and records the channel then, locally or on the
+recording server.
+
 The connection uses TLS whenever the server offers it, so MySQL 8 and 9 accounts (`caching_sha2_password`) work as
 they are. The bundled [PyMySQL](https://github.com/PyMySQL/PyMySQL) driver (MIT licence) is in `resources/lib/pymysql`.
